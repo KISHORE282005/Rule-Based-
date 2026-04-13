@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Study Planner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+
+  <main class="app">
+    <h1 class="title">Smart Study Planner 📚✨</h1>
+    <p class="subtitle">Rule-based suggestions based on your subject, available time, and mood.</p>
+
+    <section class="grid">
+      <div class="field">
+        <label for="subject">Select Subject</label>
+        <select id="subject">
+          <option value="Math">Math</option>
+          <option value="Programming">Programming</option>
+          <option value="Theory">Theory</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="hours">Time Available (hours)</label>
+        <input id="hours" type="number" min="0" step="0.5" placeholder="e.g. 1.5" />
+      </div>
+
+      <div class="field">
+        <label for="mood">Mood</label>
+        <select id="mood">
+          <option value="Tired">Tired</option>
+          <option value="Normal" selected>Normal</option>
+          <option value="Active">Active</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="planBtn" type="button">Generate Plan 🚀</button>
+      <button id="resetBtn" type="button">Reset</button>
+    </div>
+
+    <section class="result" id="result"></section>
+    <p class="tips">Color Guide: Green = Easy, Yellow = Medium, Red = Hard</p>
+  </main>
+
+  <script>
+    const subjectEl = document.getElementById('subject');
+    const hoursEl = document.getElementById('hours');
+    const moodEl = document.getElementById('mood');
+    const resultEl = document.getElementById('result');
+    const planBtn = document.getElementById('planBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function generatePlan() {
+      const subject = subjectEl.value;
+      const mood = moodEl.value;
+      const hours = Number(hoursEl.value);
+
+      if (Number.isNaN(hours) || hours < 0) {
+        resultEl.innerHTML = `
+          <div class="card medium">
+            <span class="badge">Input Needed ⚠️</span>
+            <p>Please enter a valid time in hours (0 or more).</p>
+          </div>
+        `;
+        return;
+      }
+
+      const difficultSubjects = ['Math', 'Programming'];
+      const messages = [];
+      let level = 'medium';
+      let badge = 'Medium Plan 😌';
+
+      if (hours < 1) {
+        messages.push('⏱️ Less than 1 hour: Focus on quick revision topics and summary notes.');
+        level = 'medium';
+        badge = 'Quick Revision Plan 📒';
+      }
+
+      if (difficultSubjects.includes(subject)) {
+        const suggested = Math.max(hours * 1.5, 1.5).toFixed(1);
+        messages.push(`🔴 ${subject} is a difficult subject. Try allocating around ${suggested} hours for better understanding.`);
+        level = 'hard';
+        badge = 'Hard Focus Plan 🔥';
+      }
+
+      if (mood === 'Tired') {
+        messages.push('🌿 You are tired: choose easy topics, flashcards, and short videos first.');
+        level = 'easy';
+        badge = 'Easy Recovery Plan 🍀';
+      }
+
+      if (hours > 2) {
+        messages.push('📘 More than 2 hours: include deep learning, practice sets, and concept application.');
+        if (mood !== 'Tired' && level !== 'hard') {
+          level = 'medium';
+          badge = 'Deep Practice Plan 🚀';
+        }
+      }
+
+      if (mood === 'Active') {
+        messages.push('⚡ Active mood: add one challenge problem or mini project at the end.');
+      }
+
+      if (messages.length === 0) {
+        messages.push('✅ Balanced schedule: 25 min study + 5 min break cycles with one recap at the end.');
+      }
+
+      resultEl.innerHTML = `
+        <article class="card ${level}">
+          <span class="badge">${badge}</span>
+          <ul>${messages.map((item) => `<li>${item}</li>`).join('')}</ul>
+        </article>
+      `;
+    }
+
+    function resetForm() {
+      subjectEl.value = 'Math';
+      moodEl.value = 'Normal';
+      hoursEl.value = '';
+      resultEl.innerHTML = '';
+    }
+
+    planBtn.addEventListener('click', generatePlan);
+    resetBtn.addEventListener('click', resetForm);
+  </script>
+</body>
+</html>
